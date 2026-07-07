@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Smart Classroom Attendance System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <div id="navbar-container"></div>
+
+    <!-- Main Content Container -->
+    <main class="container my-5 pt-5 flex-grow-1">
+        
+        <!-- Welcome banner -->
+        <div class="row mb-4 animate-slide-up">
+            <div class="col-12 mt-4">
+                <div class="glass-card p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h2 class="fw-extrabold text-primary-grad mb-1" id="student-welcome-text">Welcome, Student!</h2>
+                        <p class="text-secondary mb-0" id="student-class-text">Registered Course Details</p>
+                    </div>
+                    <div>
+                        <a href="scan-qr.html" class="btn btn-primary-grad">
+                            <i class="bi bi-qr-code-scan me-2"></i> Scan Classroom QR
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric Cards Grid -->
+        <div class="row g-4 mb-5 animate-fade-in" style="animation-delay: 0.1s;">
+            <!-- Attendance Percentage -->
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card stat-card p-3 h-100">
+                    <h6 class="text-secondary fw-semibold mb-1">Attendance Ratio</h6>
+                    <h2 class="fw-bold mb-0 text-primary-grad" id="student-stat-ratio">0%</h2>
+                    <div class="progress mt-2 w-100">
+                        <div class="progress-bar progress-bar-primary" id="student-progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <i class="bi bi-percent stat-icon"></i>
+                </div>
+            </div>
+
+            <!-- Total Present -->
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card stat-card p-3 h-100">
+                    <h6 class="text-secondary fw-semibold mb-1">Present Days</h6>
+                    <h2 class="fw-bold mb-0 text-success" id="student-stat-present">0</h2>
+                    <p class="fs-8 text-secondary mb-0 mt-1" id="student-stat-present-sub">0 late entries counted</p>
+                    <i class="bi bi-check-circle-fill stat-icon text-success"></i>
+                </div>
+            </div>
+
+            <!-- Total Absent -->
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card stat-card p-3 h-100">
+                    <h6 class="text-secondary fw-semibold mb-1">Absent Days</h6>
+                    <h2 class="fw-bold mb-0 text-danger" id="student-stat-absent">0</h2>
+                    <p class="fs-8 text-secondary mb-0 mt-1">Missed sessions</p>
+                    <i class="bi bi-x-circle-fill stat-icon text-danger"></i>
+                </div>
+            </div>
+
+            <!-- Attendance Health Badge -->
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card stat-card p-3 h-100">
+                    <h6 class="text-secondary fw-semibold mb-1">Eligibility Status</h6>
+                    <h2 class="fw-bold mb-0 fs-3 text-warning" id="student-stat-health">Checking...</h2>
+                    <p class="fs-8 text-secondary mb-0 mt-1" id="student-stat-health-sub">75% attendance threshold</p>
+                    <i class="bi bi-activity stat-icon text-warning"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 animate-fade-in" style="animation-delay: 0.2s;">
+            <!-- History Logs Table -->
+            <div class="col-12">
+                <div class="glass-card p-4">
+                    <h4 class="fw-bold mb-4 text-primary-grad">My Attendance History</h4>
+                    
+                    <div class="table-responsive">
+                        <table class="table custom-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Scan Time</th>
+                                    <th>Method</th>
+                                    <th>Class Section</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-history-body">
+                                <!-- Dynamic rows filled by script -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Container -->
+    <div id="footer-container"></div>
+
+    <style>
+        .rounded-12 { border-radius: 12px; }
+        .fs-8 { font-size: 0.785rem; }
+    </style>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core Script -->
+    <script src="assets/js/script.js"></script>
+    <!-- Page Loader Logic -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            loadStudentDashboard();
+        });
+
+        function loadStudentDashboard() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) return;
+
+            // Welcome Text
+            document.getElementById("student-welcome-text").textContent = `Welcome, ${currentUser.name}!`;
+            document.getElementById("student-class-text").textContent = `Section: ${currentUser.class} | Roll: ${currentUser.id}`;
+
+            const attendance = getAttendance();
+            // Filter attendance logs matching this specific student
+            const studentLogs = attendance.filter(r => r.studentId === currentUser.id);
+
+            // Sort logs by date then time descending
+            studentLogs.sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
+
+            // Compute statistics
+            const totalClasses = studentLogs.length;
+            const presentCount = studentLogs.filter(r => r.status === 'Present').length;
+            const lateCount = studentLogs.filter(r => r.status === 'Late').length;
+            const absentCount = studentLogs.filter(r => r.status === 'Absent').length;
+            
+            const attendedCount = presentCount + lateCount;
+            const attendanceRatio = totalClasses > 0 ? Math.round((attendedCount / totalClasses) * 100) : 0;
+
+            // Fill Metrics UI
+            document.getElementById("student-stat-ratio").textContent = `${attendanceRatio}%`;
+            document.getElementById("student-progress-bar").style.width = `${attendanceRatio}%`;
+            
+            document.getElementById("student-stat-present").textContent = attendedCount;
+            document.getElementById("student-stat-present-sub").textContent = `${lateCount} late entries recorded`;
+
+            document.getElementById("student-stat-absent").textContent = absentCount;
+
+            // Health Status (Minimum threshold: 75%)
+            const healthEl = document.getElementById("student-stat-health");
+            const healthSubEl = document.getElementById("student-stat-health-sub");
+
+            if (totalClasses === 0) {
+                healthEl.textContent = "No Records";
+                healthEl.className = "fw-bold mb-0 fs-4 text-secondary";
+                healthSubEl.textContent = "Attend classes to calculate status";
+            } else if (attendanceRatio >= 75) {
+                healthEl.textContent = "Eligible";
+                healthEl.className = "fw-bold mb-0 fs-3 text-success";
+                healthSubEl.textContent = "Attendance status is safe (>= 75%)";
+            } else {
+                healthEl.textContent = "Shortage";
+                healthEl.className = "fw-bold mb-0 fs-3 text-danger";
+                healthSubEl.innerHTML = "<span class='text-danger'>Warning: Low attendance! (&lt; 75%)</span>";
+            }
+
+            // Populate table history
+            const tbody = document.getElementById("student-history-body");
+            tbody.innerHTML = "";
+
+            if (studentLogs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-secondary">
+                            <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+                            No attendance history logs found for your profile.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                studentLogs.forEach(r => {
+                    let statusBadge = `<span class="badge badge-present">Present</span>`;
+                    if (r.status === 'Late') statusBadge = `<span class="badge badge-late">Late</span>`;
+                    if (r.status === 'Absent') statusBadge = `<span class="badge badge-absent">Absent</span>`;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="fw-bold">${r.date}</td>
+                            <td>${r.time || '-- : -- : --'}</td>
+                            <td>${r.method}</td>
+                            <td>${r.class}</td>
+                            <td>${statusBadge}</td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+    </script>
+</body>
+</html>

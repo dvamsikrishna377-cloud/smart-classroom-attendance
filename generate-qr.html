@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate QR Code - Smart Classroom Attendance System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <div id="navbar-container"></div>
+
+    <!-- Main Content Container -->
+    <main class="container my-5 pt-5 flex-grow-1">
+        
+        <div class="text-center my-5 animate-slide-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+                Classroom QR Portal
+            </span>
+            <h1 class="fw-extrabold display-5 mb-3 text-primary-grad">Attendance Session QR Code</h1>
+            <p class="text-secondary col-md-8 mx-auto">
+                Select your class section, set the expiration timer, and generate a dynamic QR code. Students must scan it before it expires.
+            </p>
+        </div>
+
+        <div class="row g-5 justify-content-center">
+            
+            <!-- Generation Form Panel -->
+            <div class="col-lg-5 animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="glass-card h-100">
+                    <h3 class="fw-bold mb-4 text-primary-grad">Session Parameters</h3>
+                    
+                    <form id="qr-params-form" onsubmit="handleGenerateQR(event)">
+                        <div class="mb-4">
+                            <label for="qr-class" class="form-label fw-semibold">Target Class / Section</label>
+                            <select class="form-select" id="qr-class" required>
+                                <option value="" disabled selected>Select class section</option>
+                                <option value="B.Tech CSE - Sec A">B.Tech CSE - Sec A</option>
+                                <option value="B.Tech CSE - Sec B">B.Tech CSE - Sec B</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="qr-duration" class="form-label fw-semibold">Token Active Duration</label>
+                            <select class="form-select" id="qr-duration" required>
+                                <option value="1">1 Minute (For testing)</option>
+                                <option value="2">2 Minutes</option>
+                                <option value="5" selected>5 Minutes (Recommended)</option>
+                                <option value="10">10 Minutes</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-grad w-100 py-3 mb-3" id="btn-generate">
+                            <i class="bi bi-qr-code-scan me-2"></i> Generate QR Code
+                        </button>
+                    </form>
+                    
+                    <!-- Form actions helper -->
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-danger w-100 py-2 rounded-12 fs-7" onclick="handleInvalidateQR()" id="btn-invalidate" disabled>
+                            <i class="bi bi-x-circle me-1"></i> Force Invalidate Code
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code Display Panel -->
+            <div class="col-lg-5 animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="glass-card text-center d-flex flex-column align-items-center justify-content-center h-100 p-4">
+                    
+                    <!-- Card Inner Wrapper -->
+                    <div class="position-relative p-3 rounded-20 shadow-sm border bg-white d-flex align-items-center justify-content-center" style="width: 280px; height: 280px;" id="qr-view-box">
+                        
+                        <!-- Canvas QR Holder -->
+                        <canvas id="qr-canvas"></canvas>
+                        
+                        <!-- Fallback / Static Overlay when Inactive or Expired -->
+                        <div class="position-absolute top-0 start-0 w-100 h-100 bg-white bg-opacity-95 rounded-20 d-flex flex-column align-items-center justify-content-center p-3 text-center" id="qr-overlay">
+                            <i class="bi bi-qr-code text-secondary mb-2" style="font-size: 5rem;" id="overlay-icon"></i>
+                            <h5 class="fw-bold text-secondary mb-1" id="overlay-title">No Active QR Code</h5>
+                            <p class="text-secondary mb-0 fs-8" id="overlay-text">Generate a session code on the left to start tracking student presence.</p>
+                        </div>
+                    </div>
+
+                    <!-- Countdown & Status Area -->
+                    <div class="mt-4 w-100" id="qr-info-box" style="display: none;">
+                        <h4 class="fw-bold mb-1 text-primary-grad" id="countdown-text">-- : --</h4>
+                        <span class="badge bg-success-gradient text-white px-3 py-2 rounded-pill mb-3" id="qr-status-badge">
+                            <i class="bi bi-clock-history me-1"></i> Active Token
+                        </span>
+                        
+                        <div class="p-3 border rounded-12 bg-white bg-opacity-25 text-start mt-2">
+                            <div class="d-flex justify-content-between mb-1 fs-8">
+                                <span class="text-secondary">Token Class:</span>
+                                <span class="fw-bold text-primary-light" id="info-class">None</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1 fs-8">
+                                <span class="text-secondary">Random Token:</span>
+                                <span class="fw-bold text-primary-light" id="info-token" style="font-family: monospace;">N/A</span>
+                            </div>
+                            <div class="d-flex justify-content-between fs-8">
+                                <span class="text-secondary">Expires At:</span>
+                                <span class="fw-bold text-primary-light" id="info-expires">N/A</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer Container -->
+    <div id="footer-container"></div>
+
+    <style>
+        .rounded-20 { border-radius: 20px; }
+        .rounded-12 { border-radius: 12px; }
+        .fs-7 { font-size: 0.875rem; }
+        .fs-8 { font-size: 0.785rem; }
+        body.dark-mode .text-primary-light {
+            color: var(--text-primary-dark) !important;
+        }
+    </style>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- QRious Library for QR Generation (Zero-dependency, clean, works natively in DOM) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <!-- Core Script -->
+    <script src="assets/js/script.js"></script>
+    
+    <!-- Code Page Script -->
+    <script>
+        let countdownInterval;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            checkCurrentActiveSession();
+        });
+
+        // Check if session QR is already active in Local Storage on load
+        function checkCurrentActiveSession() {
+            const activeQr = getActiveQr();
+            if (activeQr) {
+                const now = Date.now();
+                if (activeQr.expiresAt > now) {
+                    renderActiveQR(activeQr);
+                    return;
+                } else {
+                    setActiveQr(null); // Clean expired
+                }
+            }
+            showInactiveState();
+        }
+
+        // GENERATE action
+        function handleGenerateQR(e) {
+            e.preventDefault();
+            const className = document.getElementById("qr-class").value;
+            const duration = parseInt(document.getElementById("qr-duration").value);
+
+            if (!className) {
+                alert("Please select a target class section!");
+                return;
+            }
+
+            const qrData = generateTimeLimitedToken(className, duration);
+            renderActiveQR(qrData);
+        }
+
+        function renderActiveQR(qrData) {
+            // Enable invalidate controls
+            document.getElementById("btn-invalidate").disabled = false;
+            
+            // Set fields in UI
+            document.getElementById("info-class").textContent = qrData.class;
+            document.getElementById("info-token").textContent = qrData.token.split('-')[1];
+            
+            const expiresDate = new Date(qrData.expiresAt);
+            document.getElementById("info-expires").textContent = expiresDate.toTimeString().split(' ')[0];
+
+            // Render QR code onto canvas using QRious
+            const canvas = document.getElementById("qr-canvas");
+            const qr = new QRious({
+                element: canvas,
+                value: qrData.token,
+                size: 240,
+                background: '#ffffff',
+                foreground: '#0f172a',
+                level: 'H'
+            });
+
+            // Hide overlay & show stats box
+            document.getElementById("qr-overlay").style.display = "none";
+            document.getElementById("qr-info-box").style.display = "block";
+
+            // Reset and start countdown timer
+            if (countdownInterval) clearInterval(countdownInterval);
+            updateTimer(qrData.expiresAt);
+            countdownInterval = setInterval(() => {
+                updateTimer(qrData.expiresAt);
+            }, 1000);
+        }
+
+        function updateTimer(expiresAt) {
+            const now = Date.now();
+            const remaining = expiresAt - now;
+
+            if (remaining <= 0) {
+                clearInterval(countdownInterval);
+                setActiveQr(null); // Invalidate token in Local Storage
+                showExpiredState();
+            } else {
+                const minutes = Math.floor(remaining / 60000);
+                const seconds = Math.floor((remaining % 60000) / 1000);
+                
+                const paddedMinutes = String(minutes).padStart(2, '0');
+                const paddedSeconds = String(seconds).padStart(2, '0');
+                
+                document.getElementById("countdown-text").textContent = `${paddedMinutes} : ${paddedSeconds}`;
+            }
+        }
+
+        function handleInvalidateQR() {
+            if (confirm("Are you sure you want to force-expire the current QR Code session?")) {
+                if (countdownInterval) clearInterval(countdownInterval);
+                setActiveQr(null);
+                showInactiveState();
+                alert("QR Code session terminated.");
+            }
+        }
+
+        function showInactiveState() {
+            document.getElementById("btn-invalidate").disabled = true;
+            document.getElementById("qr-overlay").style.display = "flex";
+            
+            const overlayIcon = document.getElementById("overlay-icon");
+            overlayIcon.className = "bi bi-qr-code text-secondary mb-2";
+            overlayIcon.style.color = "";
+            
+            document.getElementById("overlay-title").textContent = "No Active QR Code";
+            document.getElementById("overlay-text").textContent = "Generate a session code on the left to start tracking student presence.";
+            
+            document.getElementById("qr-info-box").style.display = "none";
+        }
+
+        function showExpiredState() {
+            document.getElementById("btn-invalidate").disabled = true;
+            document.getElementById("qr-overlay").style.display = "flex";
+            
+            const overlayIcon = document.getElementById("overlay-icon");
+            overlayIcon.className = "bi bi-exclamation-triangle-fill text-danger mb-2";
+            
+            document.getElementById("overlay-title").innerHTML = "<span class='text-danger'>QR Code Expired</span>";
+            document.getElementById("overlay-text").textContent = "This classroom session has expired. Please generate a new code if required.";
+            
+            document.getElementById("qr-info-box").style.display = "none";
+        }
+    </script>
+</body>
+</html>

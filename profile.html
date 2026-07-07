@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Smart Classroom Attendance System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <div id="navbar-container"></div>
+
+    <!-- Main Content Container -->
+    <main class="container my-5 pt-5 flex-grow-1">
+        
+        <div class="text-center my-5 animate-slide-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+                Account Center
+            </span>
+            <h1 class="fw-extrabold display-5 mb-3 text-primary-grad">My Profile Settings</h1>
+            <p class="text-secondary col-md-8 mx-auto">
+                Manage your credentials, view registered details, and update your security password.
+            </p>
+        </div>
+
+        <div class="row g-5">
+            <!-- Profile Overview Column -->
+            <div class="col-lg-5 animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="glass-card text-center p-4 h-100">
+                    <div class="position-relative d-inline-block mb-4">
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150" alt="Avatar" class="profile-avatar border shadow-sm" id="profile-avatar-img">
+                        <div class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2 d-flex align-items-center justify-content-center shadow" style="width: 36px; height: 36px; border: 2px solid white;">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                    </div>
+
+                    <h4 class="fw-bold mb-1 text-primary-grad" id="profile-name">Full Name</h4>
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill mb-4" id="profile-role">Student</span>
+                    
+                    <div class="p-3 border rounded-12 bg-white bg-opacity-25 text-start w-100 mt-2">
+                        <div class="d-flex justify-content-between mb-2 fs-8 border-bottom pb-2">
+                            <span class="text-secondary">Identifier (ID/Roll):</span>
+                            <span class="fw-bold text-primary-light" id="profile-id">N/A</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 fs-8 border-bottom pb-2">
+                            <span class="text-secondary">Email Address:</span>
+                            <span class="fw-bold text-primary-light" id="profile-email">N/A</span>
+                        </div>
+                        <div class="d-flex justify-content-between fs-8">
+                            <span class="text-secondary">Course / Class:</span>
+                            <span class="fw-bold text-primary-light" id="profile-class">N/A</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password Update Column -->
+            <div class="col-lg-7 animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="glass-card">
+                    <h3 class="fw-bold mb-4 text-primary-grad"><i class="bi bi-shield-lock-fill me-2 text-primary"></i>Security Controls</h3>
+                    <p class="text-secondary fs-8 mb-4">Protect your portal account by modifying the security password. Changes take effect on next login.</p>
+                    
+                    <form id="profile-password-form" onsubmit="handlePasswordChange(event)">
+                        <div class="mb-3">
+                            <label for="old-pass" class="form-label fw-semibold">Current Password</label>
+                            <input type="password" class="form-control" id="old-pass" placeholder="••••••••" required>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="new-pass" class="form-label fw-semibold">New Password</label>
+                                <input type="password" class="form-control" id="new-pass" placeholder="••••••••" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="confirm-pass" class="form-label fw-semibold">Confirm Password</label>
+                                <input type="password" class="form-control" id="confirm-pass" placeholder="••••••••" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary-grad w-100 py-3">
+                            <i class="bi bi-key-fill me-2"></i> Update Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Container -->
+    <div id="footer-container"></div>
+
+    <style>
+        .rounded-12 { border-radius: 12px; }
+        .fs-8 { font-size: 0.825rem; }
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(79, 70, 229, 0.15);
+        }
+        body.dark-mode .text-primary-light {
+            color: var(--text-primary-dark) !important;
+        }
+    </style>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core Script -->
+    <script src="assets/js/script.js"></script>
+    <!-- Profile Page Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            loadUserProfile();
+        });
+
+        function loadUserProfile() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) return;
+
+            document.getElementById("profile-name").textContent = currentUser.name;
+            document.getElementById("profile-role").textContent = currentUser.role.toUpperCase();
+            document.getElementById("profile-id").textContent = currentUser.id;
+            document.getElementById("profile-email").textContent = currentUser.email;
+            document.getElementById("profile-class").textContent = currentUser.class;
+            
+            // Set Avatar image
+            if (currentUser.photo) {
+                document.getElementById("profile-avatar-img").src = currentUser.photo;
+            }
+        }
+
+        // Change password form action
+        function handlePasswordChange(e) {
+            e.preventDefault();
+            const current = getCurrentUser();
+            if (!current) return;
+
+            const oldPass = document.getElementById("old-pass").value;
+            const newPass = document.getElementById("new-pass").value;
+            const confirmPass = document.getElementById("confirm-pass").value;
+
+            // 1. Verify old password
+            if (oldPass !== current.password) {
+                alert("Incorrect current password!");
+                return;
+            }
+
+            // 2. Validate passwords match
+            if (newPass !== confirmPass) {
+                alert("New password and confirmation password do not match!");
+                return;
+            }
+
+            // 3. Update database
+            const users = getUsers();
+            const index = users.findIndex(u => u.id === current.id);
+            
+            if (index !== -1) {
+                users[index].password = newPass;
+                setUsers(users);
+
+                // Update session memory
+                current.password = newPass;
+                setCurrentUser(current);
+
+                document.getElementById("profile-password-form").reset();
+                alert("Password changed successfully!");
+            }
+        }
+    </script>
+</body>
+</html>

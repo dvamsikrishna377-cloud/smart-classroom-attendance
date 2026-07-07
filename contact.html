@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Smart Classroom Attendance System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <div id="navbar-container"></div>
+
+    <!-- Main Content Container -->
+    <main class="container my-5 pt-5 flex-grow-1">
+        <div class="text-center my-5 animate-slide-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+                Get In Touch
+            </span>
+            <h1 class="fw-extrabold display-5 mb-3 text-primary-grad">Contact Support</h1>
+            <p class="text-secondary col-md-8 mx-auto">
+                Have questions or encountered technical issues? Feel free to contact our project development team.
+            </p>
+        </div>
+
+        <div class="row g-5">
+            <!-- Contact Details Column -->
+            <div class="col-lg-5 animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="glass-card h-100">
+                    <h3 class="fw-bold mb-4 text-primary-grad">Project Desk</h3>
+                    <p class="text-secondary mb-4">You can reach out directly to our university department or submit the form on the right.</p>
+                    
+                    <div class="d-flex flex-column gap-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-12">
+                                <i class="bi bi-geo-alt-fill fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Location</h6>
+                                <p class="text-secondary mb-0 fs-7">Department of CSE, Block B, University Campus</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="p-3 bg-success bg-opacity-10 text-success rounded-12">
+                                <i class="bi bi-envelope-fill fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Email Support</h6>
+                                <p class="text-secondary mb-0 fs-7">support.attendance@example.com</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="p-3 bg-info bg-opacity-10 text-info rounded-12">
+                                <i class="bi bi-telephone-fill fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Phone Number</h6>
+                                <p class="text-secondary mb-0 fs-7">+91 98765 43210</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form Column -->
+            <div class="col-lg-7 animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="glass-card">
+                    <h3 class="fw-bold mb-4 text-primary-grad">Send Message</h3>
+                    
+                    <form id="contact-form" onsubmit="handleContactSubmit(event)">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="contact-name" class="form-label fw-semibold">Your Name</label>
+                                <input type="text" class="form-control" id="contact-name" placeholder="Enter name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contact-email" class="form-label fw-semibold">Email Address</label>
+                                <input type="email" class="form-control" id="contact-email" placeholder="Enter email" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="contact-subject" class="form-label fw-semibold">Subject</label>
+                                <input type="text" class="form-control" id="contact-subject" placeholder="Enter subject" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="contact-message" class="form-label fw-semibold">Message</label>
+                                <textarea class="form-control" id="contact-message" rows="5" placeholder="Write message..." required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary-grad w-100 py-3 mt-2">
+                                    <i class="bi bi-send-fill me-2"></i> Submit Inquiry
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="contactSuccessModal" tabindex="-1" aria-labelledby="contactSuccessModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="glass-card border shadow-lg text-center p-5">
+                <i class="bi bi-patch-check-fill text-success" style="font-size: 5rem;"></i>
+                <h3 class="fw-bold my-3 text-primary-grad" id="contactSuccessModalLabel">Message Sent!</h3>
+                <p class="text-secondary">Thank you for reaching out. We have received your inquiry and will respond as soon as possible.</p>
+                <button type="button" class="btn btn-primary-grad px-5 mt-3" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Container -->
+    <div id="footer-container"></div>
+
+    <style>
+        .fs-7 { font-size: 0.875rem; }
+        .rounded-12 { border-radius: 12px; }
+    </style>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core Script -->
+    <script src="assets/js/script.js"></script>
+    <!-- Contact Logic -->
+    <script>
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            
+            // Show Success Modal via Bootstrap API
+            const modalEl = document.getElementById('contactSuccessModal');
+            const myModal = new bootstrap.Modal(modalEl);
+            myModal.show();
+            
+            // Reset form
+            document.getElementById('contact-form').reset();
+        }
+    </script>
+</body>
+</html>

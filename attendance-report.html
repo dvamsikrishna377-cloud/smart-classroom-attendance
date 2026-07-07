@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Report - Smart Classroom Attendance System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <div id="navbar-container"></div>
+
+    <!-- Main Content Container -->
+    <main class="container my-5 pt-5 flex-grow-1">
+        
+        <div class="row mb-4 animate-slide-up">
+            <div class="col-12 mt-4">
+                <div class="glass-card p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h2 class="fw-extrabold text-primary-grad mb-1">Attendance Analytics & Reports</h2>
+                        <p class="text-secondary mb-0">Monitor attendance ratios, view graphical charts, and export CSV logs</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary-grad" onclick="exportToCSV()">
+                            <i class="bi bi-file-earmark-arrow-down-fill me-2"></i> Export CSV Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Panel -->
+        <div class="row mb-5 animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="col-12">
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-3 text-primary-grad">Search Filters</h5>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="filter-class" class="form-label fw-semibold fs-8">Class / Section</label>
+                            <select class="form-select" id="filter-class" onchange="applyFilters()">
+                                <option value="">All Sections</option>
+                                <option value="B.Tech CSE - Sec A">B.Tech CSE - Sec A</option>
+                                <option value="B.Tech CSE - Sec B">B.Tech CSE - Sec B</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="filter-status" class="form-label fw-semibold fs-8">Status</label>
+                            <select class="form-select" id="filter-status" onchange="applyFilters()">
+                                <option value="">All Statuses</option>
+                                <option value="Present">Present</option>
+                                <option value="Late">Late</option>
+                                <option value="Absent">Absent</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="filter-date" class="form-label fw-semibold fs-8">Date</label>
+                            <input type="date" class="form-control" id="filter-date" onchange="applyFilters()">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-outline-secondary w-100 py-2 rounded-12 fs-8 fw-semibold" onclick="resetFilters()">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Dashboard & Metric Panels -->
+        <div class="row g-4 mb-5 animate-fade-in" style="animation-delay: 0.2s;">
+            
+            <!-- Graphic Chart Card -->
+            <div class="col-lg-8">
+                <div class="glass-card p-4 h-100">
+                    <h5 class="fw-bold mb-4 text-primary-grad">Attendance Ratio Trends</h5>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="analyticsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Distribution Metric Card -->
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100 text-center d-flex flex-column justify-content-center">
+                    <h5 class="fw-bold mb-4 text-primary-grad">Status Distribution</h5>
+                    <div class="d-flex flex-column gap-3 align-items-center w-100">
+                        <div class="w-100 p-3 border rounded-12 bg-white bg-opacity-25 d-flex justify-content-between align-items-center">
+                            <div class="text-start">
+                                <span class="badge badge-present px-3 py-2 rounded-pill mb-1">Present</span>
+                                <p class="text-secondary fs-8 mb-0">Successful scans</p>
+                            </div>
+                            <h3 class="fw-bold text-success mb-0" id="dist-present">0</h3>
+                        </div>
+                        <div class="w-100 p-3 border rounded-12 bg-white bg-opacity-25 d-flex justify-content-between align-items-center">
+                            <div class="text-start">
+                                <span class="badge badge-late px-3 py-2 rounded-pill mb-1">Late</span>
+                                <p class="text-secondary fs-8 mb-0">Scans after delay</p>
+                            </div>
+                            <h3 class="fw-bold text-warning mb-0" id="dist-late">0</h3>
+                        </div>
+                        <div class="w-100 p-3 border rounded-12 bg-white bg-opacity-25 d-flex justify-content-between align-items-center">
+                            <div class="text-start">
+                                <span class="badge badge-absent px-3 py-2 rounded-pill mb-1">Absent</span>
+                                <p class="text-secondary fs-8 mb-0">Missing student logs</p>
+                            </div>
+                            <h3 class="fw-bold text-danger mb-0" id="dist-absent">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Attendance Records Data Table -->
+        <div class="row animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="col-12">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                        <h4 class="fw-bold mb-0 text-primary-grad">Historical Records</h4>
+                        <span class="badge bg-primary bg-opacity-10 text-primary border py-2 px-3 rounded-pill" id="records-counter">0 Records</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table custom-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Student Name</th>
+                                    <th>Class Section</th>
+                                    <th>Date</th>
+                                    <th>Scan Time</th>
+                                    <th>Scan Method</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-table-body">
+                                <!-- Dynamic rows filled by script -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Container -->
+    <div id="footer-container"></div>
+
+    <style>
+        .rounded-12 { border-radius: 12px; }
+        .fs-8 { font-size: 0.785rem; }
+    </style>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js Library (via CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Core Script -->
+    <script src="assets/js/script.js"></script>
+    <!-- Reports Code logic -->
+    <script>
+        let fullRecords = [];
+        let filteredRecords = [];
+        let analyticsChart = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadAttendanceReports();
+        });
+
+        function loadAttendanceReports() {
+            fullRecords = getAttendance();
+            // Sort by date then time descending
+            fullRecords.sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
+            
+            // Set initial filter state
+            resetFilters();
+        }
+
+        function resetFilters() {
+            document.getElementById("filter-class").value = "";
+            document.getElementById("filter-status").value = "";
+            document.getElementById("filter-date").value = "";
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const classVal = document.getElementById("filter-class").value;
+            const statusVal = document.getElementById("filter-status").value;
+            const dateVal = document.getElementById("filter-date").value;
+
+            filteredRecords = fullRecords.filter(r => {
+                const matchesClass = classVal === "" || r.class === classVal;
+                const matchesStatus = statusVal === "" || r.status === statusVal;
+                const matchesDate = dateVal === "" || r.date === dateVal;
+                return matchesClass && matchesStatus && matchesDate;
+            });
+
+            // Update Statistics Distributions
+            updateDistributions();
+            // Render table records
+            renderReportTable();
+            // Render Trend Chart
+            renderTrendChart();
+        }
+
+        function updateDistributions() {
+            const pCount = filteredRecords.filter(r => r.status === 'Present').length;
+            const lCount = filteredRecords.filter(r => r.status === 'Late').length;
+            const aCount = filteredRecords.filter(r => r.status === 'Absent').length;
+
+            document.getElementById("dist-present").textContent = pCount;
+            document.getElementById("dist-late").textContent = lCount;
+            document.getElementById("dist-absent").textContent = aCount;
+            document.getElementById("records-counter").textContent = `${filteredRecords.length} Records`;
+        }
+
+        function renderReportTable() {
+            const tbody = document.getElementById("report-table-body");
+            tbody.innerHTML = "";
+
+            if (filteredRecords.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-secondary">
+                            <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
+                            No attendance records matched your filter criteria.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredRecords.forEach(r => {
+                let statusBadge = `<span class="badge badge-present">Present</span>`;
+                if (r.status === 'Late') statusBadge = `<span class="badge badge-late">Late</span>`;
+                if (r.status === 'Absent') statusBadge = `<span class="badge badge-absent">Absent</span>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-bold">${r.studentId}</td>
+                        <td>${r.studentName}</td>
+                        <td>${r.class}</td>
+                        <td>${r.date}</td>
+                        <td>${r.time || '-- : -- : --'}</td>
+                        <td>${r.method}</td>
+                        <td>${statusBadge}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-secondary me-1 rounded-8 fs-8" onclick="toggleStatus('${r.id}')">
+                                Toggle Status
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger rounded-8 fs-8" onclick="deleteRecord('${r.id}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Toggle Status Admin utility (Present <-> Absent <-> Late)
+        function toggleStatus(recordId) {
+            const attendance = getAttendance();
+            const index = attendance.findIndex(r => r.id === recordId);
+            
+            if (index !== -1) {
+                const currentStatus = attendance[index].status;
+                let nextStatus = "Present";
+                
+                if (currentStatus === "Present") {
+                    nextStatus = "Late";
+                } else if (currentStatus === "Late") {
+                    nextStatus = "Absent";
+                } else if (currentStatus === "Absent") {
+                    nextStatus = "Present";
+                }
+                
+                attendance[index].status = nextStatus;
+                
+                // Add timestamp details if toggled present
+                if (nextStatus === "Present" && !attendance[index].time) {
+                    const now = new Date();
+                    attendance[index].time = now.toTimeString().split(" ")[0];
+                    attendance[index].method = "Manual by Admin";
+                } else if (nextStatus === "Absent") {
+                    attendance[index].time = "";
+                    attendance[index].method = "System Generated";
+                }
+                
+                setAttendance(attendance);
+                loadAttendanceReports(); // Refresh whole state
+            }
+        }
+
+        // Delete Attendance record Admin utility
+        function deleteRecord(recordId) {
+            if (confirm("Are you sure you want to delete this attendance record?")) {
+                let attendance = getAttendance();
+                attendance = attendance.filter(r => r.id !== recordId);
+                setAttendance(attendance);
+                loadAttendanceReports();
+            }
+        }
+
+        // Export table data to CSV file
+        function exportToCSV() {
+            if (filteredRecords.length === 0) {
+                alert("No records to export!");
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Roll Number,Student Name,Class,Date,Time,Method,Status\r\n";
+
+            filteredRecords.forEach(r => {
+                const row = `"${r.studentId}","${r.studentName}","${r.class}","${r.date}","${r.time}","${r.method}","${r.status}"`;
+                csvContent += row + "\r\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Attendance_Report_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link); // Required for FF
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Generate Graphical Trend Chart
+        function renderTrendChart() {
+            // Group by dates
+            const dateGroups = {};
+            
+            // Limit to last 5 unique dates present in filteredRecords
+            filteredRecords.forEach(r => {
+                if (!dateGroups[r.date]) {
+                    dateGroups[r.date] = { Present: 0, Late: 0, Absent: 0 };
+                }
+                dateGroups[r.date][r.status]++;
+            });
+
+            const sortedDates = Object.keys(dateGroups).sort();
+            
+            const presentData = [];
+            const lateData = [];
+            const absentData = [];
+
+            sortedDates.forEach(date => {
+                presentData.push(dateGroups[date].Present);
+                lateData.push(dateGroups[date].Late);
+                absentData.push(dateGroups[date].Absent);
+            });
+
+            const canvas = document.getElementById("analyticsChart");
+            const ctx = canvas.getContext('2d');
+
+            if (analyticsChart) {
+                analyticsChart.destroy();
+            }
+
+            analyticsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedDates,
+                    datasets: [
+                        {
+                            label: 'Present',
+                            data: presentData,
+                            backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                            borderColor: '#10b981',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Late',
+                            data: lateData,
+                            backgroundColor: 'rgba(245, 158, 11, 0.75)',
+                            borderColor: '#f59e0b',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Absent',
+                            data: absentData,
+                            backgroundColor: 'rgba(239, 68, 68, 0.75)',
+                            borderColor: '#ef4444',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: document.body.classList.contains("dark-mode") ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)"
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                color: document.body.classList.contains("dark-mode") ? "#94a3b8" : "#64748b"
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: document.body.classList.contains("dark-mode") ? "#94a3b8" : "#64748b"
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: document.body.classList.contains("dark-mode") ? "#f8fafc" : "#0f172a",
+                                font: {
+                                    family: 'Plus Jakarta Sans',
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

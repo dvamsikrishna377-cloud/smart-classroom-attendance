@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students - Smart Classroom Attendance System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <div id="navbar-container"></div>
+
+    <!-- Main Content Container -->
+    <main class="container my-5 pt-5 flex-grow-1">
+        
+        <div class="row mb-4 animate-slide-up">
+            <div class="col-12 mt-4">
+                <div class="glass-card p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h2 class="fw-extrabold text-primary-grad mb-1">Student Management</h2>
+                        <p class="text-secondary mb-0">Register, edit details, search records, or remove student profiles</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary-grad" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                            <i class="bi bi-person-plus-fill me-2"></i> Add New Student
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Panel -->
+        <div class="row mb-4 animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="col-12">
+                <div class="glass-card p-3">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0 text-secondary"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" id="search-input" placeholder="Search by name, roll number, or class..." onkeyup="filterStudents()">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="class-filter" onchange="filterStudents()">
+                                <option value="">All Classes</option>
+                                <option value="B.Tech CSE - Sec A">B.Tech CSE - Sec A</option>
+                                <option value="B.Tech CSE - Sec B">B.Tech CSE - Sec B</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Records Table -->
+        <div class="row animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="col-12">
+                <div class="glass-card p-4">
+                    <div class="table-responsive">
+                        <table class="table custom-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Avatar</th>
+                                    <th>Roll No (ID)</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Class Section</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-table-body">
+                                <!-- Dynamic rows filled by script -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ==========================================
+    MODAL: ADD STUDENT
+    ========================================== -->
+    <div class="modal fade" id="addStudentModal" tabindex="-1" aria-labelledby="addStudentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card p-3 border-0 bg-transparent shadow-none">
+                <div class="glass-card border shadow-lg">
+                    <div class="modal-header border-0 pb-0">
+                        <h4 class="fw-bold modal-title text-primary-grad" id="addStudentModalLabel">Add Student Profile</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="add-student-form" onsubmit="handleAddStudent(event)">
+                            <div class="mb-3">
+                                <label for="add-name" class="form-label fw-semibold">Full Name</label>
+                                <input type="text" class="form-control" id="add-name" placeholder="John Doe" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="add-roll" class="form-label fw-semibold">Roll Number (Roll/ID)</label>
+                                <input type="text" class="form-control" id="add-roll" placeholder="STU105" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="add-email" class="form-label fw-semibold">Email Address</label>
+                                <input type="email" class="form-control" id="add-email" placeholder="student@example.com" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="add-class" class="form-label fw-semibold">Class Section</label>
+                                <select class="form-select" id="add-class" required>
+                                    <option value="B.Tech CSE - Sec A">B.Tech CSE - Sec A</option>
+                                    <option value="B.Tech CSE - Sec B">B.Tech CSE - Sec B</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label for="add-password" class="form-label fw-semibold">Password (Defaults to student123)</label>
+                                <input type="password" class="form-control" id="add-password" placeholder="student123">
+                            </div>
+                            <button type="submit" class="btn btn-primary-grad w-100 py-3">
+                                <i class="bi bi-check-circle-fill me-2"></i>Save Student
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+    MODAL: EDIT STUDENT
+    ========================================== -->
+    <div class="modal fade" id="editStudentModal" tabindex="-1" aria-labelledby="editStudentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card p-3 border-0 bg-transparent shadow-none">
+                <div class="glass-card border shadow-lg">
+                    <div class="modal-header border-0 pb-0">
+                        <h4 class="fw-bold modal-title text-primary-grad" id="editStudentModalLabel">Edit Student Details</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="edit-student-form" onsubmit="handleEditStudent(event)">
+                            <!-- Hidden identifier -->
+                            <input type="hidden" id="edit-roll-hidden">
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold text-secondary">Roll Number (Read-only)</label>
+                                <input type="text" class="form-control bg-light" id="edit-roll" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit-name" class="form-label fw-semibold">Full Name</label>
+                                <input type="text" class="form-control" id="edit-name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit-email" class="form-label fw-semibold">Email Address</label>
+                                <input type="email" class="form-control" id="edit-email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit-class" class="form-label fw-semibold">Class Section</label>
+                                <select class="form-select" id="edit-class" required>
+                                    <option value="B.Tech CSE - Sec A">B.Tech CSE - Sec A</option>
+                                    <option value="B.Tech CSE - Sec B">B.Tech CSE - Sec B</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label for="edit-password" class="form-label fw-semibold">Password (Leave blank to keep current)</label>
+                                <input type="password" class="form-control" id="edit-password" placeholder="Change password">
+                            </div>
+                            <button type="submit" class="btn btn-secondary-grad w-100 py-3">
+                                <i class="bi bi-check-circle-fill me-2"></i>Update Student
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Container -->
+    <div id="footer-container"></div>
+
+    <style>
+        .rounded-12 { border-radius: 12px; }
+        .avatar-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(79, 70, 229, 0.2);
+        }
+        .input-group-text {
+            border: 1px solid var(--border-light);
+            border-radius: 12px 0 0 12px;
+        }
+        body.dark-mode .input-group-text {
+            border: 1px solid var(--border-dark);
+            background: rgba(15, 23, 42, 0.5);
+            color: var(--text-secondary-dark);
+        }
+    </style>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core Script -->
+    <script src="assets/js/script.js"></script>
+    <!-- Page CRUD Logic -->
+    <script>
+        let allStudents = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderStudentTable();
+        });
+
+        function renderStudentTable() {
+            const users = getUsers();
+            allStudents = users.filter(u => u.role === 'student');
+            filterStudents(); // Draw rows based on filters
+        }
+
+        function filterStudents() {
+            const searchQuery = document.getElementById("search-input").value.toLowerCase();
+            const classFilter = document.getElementById("class-filter").value;
+            const tbody = document.getElementById("student-table-body");
+            
+            tbody.innerHTML = "";
+
+            const filtered = allStudents.filter(student => {
+                const matchesSearch = student.name.toLowerCase().includes(searchQuery) || 
+                                      student.id.toLowerCase().includes(searchQuery) ||
+                                      student.email.toLowerCase().includes(searchQuery);
+                const matchesClass = classFilter === "" || student.class === classFilter;
+                return matchesSearch && matchesClass;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-secondary">
+                            <i class="bi bi-person-x-fill fs-2 d-block mb-2"></i>
+                            No student profiles matched your filters.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                filtered.forEach(s => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>
+                                <img src="${s.photo || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'}" alt="${s.name}" class="avatar-img">
+                            </td>
+                            <td class="fw-bold">${s.id}</td>
+                            <td>${s.name}</td>
+                            <td>${s.email}</td>
+                            <td><span class="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1">${s.class}</span></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary me-2 rounded-8" onclick="openEditModal('${s.id}')">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger rounded-8" onclick="handleDeleteStudent('${s.id}')">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        // ADD student Action
+        function handleAddStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById("add-name").value.trim();
+            const roll = document.getElementById("add-roll").value.trim().toUpperCase();
+            const email = document.getElementById("add-email").value.trim();
+            const studentClass = document.getElementById("add-class").value;
+            const password = document.getElementById("add-password").value;
+
+            const success = addStudent(name, email, roll, password, studentClass);
+            if (success) {
+                // Hide modal
+                const modalEl = document.getElementById("addStudentModal");
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+
+                // Reset form
+                document.getElementById("add-student-form").reset();
+
+                // Re-render
+                renderStudentTable();
+                alert(`Student '${name}' registered successfully.`);
+            }
+        }
+
+        // OPEN edit student modal
+        function openEditModal(roll) {
+            const users = getUsers();
+            const student = users.find(u => u.id === roll && u.role === 'student');
+            
+            if (student) {
+                document.getElementById("edit-roll-hidden").value = student.id;
+                document.getElementById("edit-roll").value = student.id;
+                document.getElementById("edit-name").value = student.name;
+                document.getElementById("edit-email").value = student.email;
+                document.getElementById("edit-class").value = student.class;
+                document.getElementById("edit-password").value = "";
+
+                // Show modal
+                const modalEl = document.getElementById("editStudentModal");
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            }
+        }
+
+        // EDIT student Action
+        function handleEditStudent(e) {
+            e.preventDefault();
+            const roll = document.getElementById("edit-roll-hidden").value;
+            const name = document.getElementById("edit-name").value.trim();
+            const email = document.getElementById("edit-email").value.trim();
+            const studentClass = document.getElementById("edit-class").value;
+            const password = document.getElementById("edit-password").value;
+
+            const updatedData = {
+                name: name,
+                email: email,
+                class: studentClass
+            };
+            if (password) {
+                updatedData.password = password;
+            }
+
+            const success = editStudent(roll, updatedData);
+            if (success) {
+                // Hide modal
+                const modalEl = document.getElementById("editStudentModal");
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+
+                // Re-render
+                renderStudentTable();
+                alert(`Student details updated successfully.`);
+            }
+        }
+
+        // DELETE student Action
+        function handleDeleteStudent(roll) {
+            if (confirm(`Are you sure you want to delete student '${roll}'? This will also remove their entire attendance history!`)) {
+                const success = deleteStudent(roll);
+                if (success) {
+                    renderStudentTable();
+                    alert("Student deleted successfully.");
+                }
+            }
+        }
+    </script>
+</body>
+</html>

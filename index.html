@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Classroom Attendance System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/style.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <!-- Bootstrap CSS Fallback (to support generic systems) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <div id="navbar-container"></div>
+
+    <!-- Hero Section -->
+    <section class="hero-section container d-flex align-items-center min-vh-100 py-5">
+        <div class="row align-items-center w-100 g-5">
+            <div class="col-lg-6 text-center text-lg-start animate-slide-up">
+                <div class="badge bg-primary-grad text-white px-3 py-2 rounded-pill mb-3">
+                    <i class="bi bi-cpu-fill me-1"></i> B.Tech Mini Project Showcase
+                </div>
+                <h1 class="hero-title mb-4">
+                    Hybrid AI-Based Smart Classroom Attendance System
+                </h1>
+                <p class="lead text-secondary mb-5">
+                    An advanced client-side framework utilizing time-limited QR codes, automated session management, and visual analytics dashboards for modern educational environments.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start">
+                    <a href="login.html" class="btn btn-primary-grad px-4 py-3 fs-5">
+                        <i class="bi bi-box-arrow-in-right me-2"></i> Launch Dashboard
+                    </a>
+                    <a href="about.html" class="btn btn-outline-secondary px-4 py-3 fs-5 border-2 rounded-12">
+                        <i class="bi bi-journal-text me-2"></i> System Architecture
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 text-center animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="glass-card p-4 d-inline-block text-center border-0">
+                    <div class="position-relative">
+                        <!-- Simulated QR Scanner Animation -->
+                        <div class="scanner-simulation p-4 rounded-16 bg-white border d-flex flex-column align-items-center justify-content-center" style="width: 320px; height: 320px; box-shadow: 0 15px 40px rgba(0,0,0,0.06);">
+                            <i class="bi bi-qr-code text-indigo" style="font-size: 10rem;"></i>
+                            <div class="scanner-bar position-absolute w-75 bg-primary" style="height: 4px; left: 12.5%; top: 40px; border-radius: 2px; animation: scanAnim 3s infinite linear; box-shadow: 0 0 10px #4f46e5;"></div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <span class="badge bg-success-gradient text-white px-3 py-2 rounded-pill">
+                            <i class="bi bi-clock me-1"></i> Time-Limited Tokens Enabled
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Features Grid -->
+    <section class="py-5 container">
+        <div class="text-center mb-5">
+            <h2 class="fw-extrabold text-primary-grad">Core System Features</h2>
+            <p class="text-secondary">Fully functional, zero-server deployment architecture utilizing client-side states.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Feature 1 -->
+            <div class="col-md-4">
+                <div class="glass-card text-center h-100 p-4">
+                    <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
+                        <i class="bi bi-qr-code-scan fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold mb-2">Dynamic QR Codes</h4>
+                    <p class="text-secondary mb-0">Generate time-limited (5-min expiration) QR codes containing unique cryptographic hashes to block attendance proxy attempts.</p>
+                </div>
+            </div>
+            <!-- Feature 2 -->
+            <div class="col-md-4">
+                <div class="glass-card text-center h-100 p-4">
+                    <div class="d-inline-flex p-3 rounded-circle bg-info bg-opacity-10 text-info mb-3">
+                        <i class="bi bi-database-fill-gear fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold mb-2">Local Storage DB</h4>
+                    <p class="text-secondary mb-0">Complete relational simulator mapped inside standard HTML5 Local Storage. Handles user roles, profiles, and logs seamlessly.</p>
+                </div>
+            </div>
+            <!-- Feature 3 -->
+            <div class="col-md-4">
+                <div class="glass-card text-center h-100 p-4">
+                    <div class="d-inline-flex p-3 rounded-circle bg-success bg-opacity-10 text-success mb-3">
+                        <i class="bi bi-bar-chart-line-fill fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold mb-2">Analytics & Charts</h4>
+                    <p class="text-secondary mb-0">Beautiful analytics interface mapping total students, present ratios, trends, and history reports utilizing Chart.js integration.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Specifications Panel -->
+    <section class="py-5 bg-white bg-opacity-25 border-top border-bottom border-light">
+        <div class="container py-3">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <h3 class="fw-bold text-primary-grad mb-3">Academic Implementation Specifications</h3>
+                    <p class="text-secondary">This system is designed as a model prototype for modern smart attendance tracking. It serves as a solid foundation for B.Tech CSE students exploring browser-based web storage systems, dynamic cryptography simulations, and client webcam integrations.</p>
+                    <ul class="list-unstyled d-flex flex-column gap-2 text-secondary">
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i> Clean OOP Javascript Code Structure</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i> Web Camera Capture Support via html5-qrcode</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i> Full CRUD Modals and Data Exporters</li>
+                    </ul>
+                </div>
+                <div class="col-lg-6">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 bg-white bg-opacity-50 border rounded-12 text-center shadow-sm">
+                                <h2 class="fw-bold text-primary mb-1">100%</h2>
+                                <p class="text-secondary mb-0">Client Side</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white bg-opacity-50 border rounded-12 text-center shadow-sm">
+                                <h2 class="fw-bold text-success mb-1">&lt; 5s</h2>
+                                <p class="text-secondary mb-0">Scan Window</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white bg-opacity-50 border rounded-12 text-center shadow-sm">
+                                <h2 class="fw-bold text-info mb-1">No Server</h2>
+                                <p class="text-secondary mb-0">Installation</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white bg-opacity-50 border rounded-12 text-center shadow-sm">
+                                <h2 class="fw-bold text-warning mb-1">Role-Based</h2>
+                                <p class="text-secondary mb-0">Access Guards</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Container -->
+    <div id="footer-container"></div>
+
+    <!-- Scanner Simulated CSS Animation -->
+    <style>
+        @keyframes scanAnim {
+            0% { top: 30px; }
+            50% { top: 250px; }
+            100% { top: 30px; }
+        }
+        .rounded-16 {
+            border-radius: 16px;
+        }
+        .rounded-12 {
+            border-radius: 12px;
+        }
+        .text-indigo {
+            color: #4f46e5;
+        }
+        .bg-primary-grad {
+            background: var(--primary-gradient);
+        }
+        .bg-success-gradient {
+            background: var(--success-gradient);
+        }
+    </style>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core Script -->
+    <script src="assets/js/script.js"></script>
+</body>
+</html>

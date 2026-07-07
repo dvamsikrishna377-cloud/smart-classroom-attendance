@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan QR Code - Smart Classroom Attendance System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <div id="navbar-container"></div>
+
+    <!-- Main Content Container -->
+    <main class="container my-5 pt-5 flex-grow-1">
+        
+        <div class="text-center my-5 animate-slide-up">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+                Student QR Scanner
+            </span>
+            <h1 class="fw-extrabold display-5 mb-3 text-primary-grad">Mark Attendance</h1>
+            <p class="text-secondary col-md-8 mx-auto">
+                Scan the active classroom QR code displayed by your instructor. If camera access is unavailable, submit the token code manually.
+            </p>
+        </div>
+
+        <div class="row g-5 justify-content-center">
+            
+            <!-- Camera Scanner Column -->
+            <div class="col-lg-6 animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="glass-card text-center d-flex flex-column align-items-center h-100">
+                    <h3 class="fw-bold mb-3 text-primary-grad"><i class="bi bi-camera-video me-2"></i>Webcam Reader</h3>
+                    <p class="text-secondary fs-8 mb-4">Grant camera permissions to scan. Keep the QR code inside the camera viewfinder.</p>
+                    
+                    <!-- HTML5 QrCode Scanner Element -->
+                    <div id="reader-wrapper" class="w-100 mb-3">
+                        <div id="reader"></div>
+                    </div>
+
+                    <div class="d-flex gap-2 w-100 mt-2">
+                        <button class="btn btn-primary-grad w-50 py-2 fs-8" onclick="startScanner()">
+                            <i class="bi bi-camera-fill"></i> Start Camera
+                        </button>
+                        <button class="btn btn-outline-danger w-50 py-2 fs-8" onclick="stopScanner()">
+                            <i class="bi bi-camera-video-off"></i> Stop Camera
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Submission Column -->
+            <div class="col-lg-5 animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="glass-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h3 class="fw-bold mb-3 text-primary-grad"><i class="bi bi-keyboard me-2"></i>Manual Submit</h3>
+                        <p class="text-secondary fs-8 mb-4">If the camera fails to focus, type the dynamic token or upload a QR image.</p>
+                        
+                        <!-- Form for token submission -->
+                        <form id="manual-token-form" onsubmit="handleManualSubmit(event)">
+                            <div class="mb-4">
+                                <label for="manual-token-input" class="form-label fw-semibold">Classroom Token</label>
+                                <input type="text" class="form-control text-center" id="manual-token-input" placeholder="e.g. TOKEN-123456-16982348" required style="font-family: monospace;">
+                            </div>
+                            <button type="submit" class="btn btn-secondary-grad w-100 py-3 mb-4">
+                                <i class="bi bi-send-check"></i> Submit Token
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Scan Feedback Messages Container -->
+                    <div id="scan-feedback" class="mt-2" style="display: none;">
+                        <div class="alert d-flex align-items-center gap-3 p-3 rounded-12 border-0" id="feedback-alert">
+                            <i class="fs-3" id="feedback-icon"></i>
+                            <div>
+                                <h6 class="fw-bold mb-0" id="feedback-title">Result Title</h6>
+                                <p class="mb-0 fs-8" id="feedback-text">Details message here.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer Container -->
+    <div id="footer-container"></div>
+
+    <style>
+        .rounded-12 { border-radius: 12px; }
+        .fs-8 { font-size: 0.785rem; }
+        #reader {
+            background: #000;
+            width: 100% !important;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        #reader__scan_region video {
+            object-fit: cover !important;
+            width: 100% !important;
+            border-radius: 12px;
+        }
+    </style>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- HTML5-QRCode Library (Stable webcam scanner) -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- Core Script -->
+    <script src="assets/js/script.js"></script>
+    <!-- Scan Script Logic -->
+    <script>
+        let html5QrCode;
+
+        function startScanner() {
+            // Check if active or setup reader
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+            html5QrCode.start(
+                { facingMode: "environment" },
+                config,
+                onScanSuccess,
+                onScanFailure
+            ).catch(err => {
+                alert("Camera Access Error: " + err);
+                console.error("Unable to start scanner", err);
+            });
+        }
+
+        function stopScanner() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
+                    console.log("Scanner stopped.");
+                }).catch(err => {
+                    console.error("Unable to stop scanner", err);
+                });
+            }
+        }
+
+        // Camera scan callback success handler
+        function onScanSuccess(decodedText, decodedResult) {
+            stopScanner();
+            submitAttendance(decodedText);
+        }
+
+        function onScanFailure(error) {
+            // Silently swallow camera focus failures/blank frames
+        }
+
+        // Manual submit form handler
+        function handleManualSubmit(e) {
+            e.preventDefault();
+            const token = document.getElementById("manual-token-input").value.trim();
+            submitAttendance(token);
+        }
+
+        // Common handler to push attendance and display user feedback alerts
+        function submitAttendance(tokenString) {
+            const studentUser = getCurrentUser();
+            if (!studentUser) return;
+
+            const res = markStudentAttendance(studentUser.id, tokenString);
+            const feedbackBox = document.getElementById("scan-feedback");
+            const alertBox = document.getElementById("feedback-alert");
+            const icon = document.getElementById("feedback-icon");
+            const title = document.getElementById("feedback-title");
+            const text = document.getElementById("feedback-text");
+
+            feedbackBox.style.display = "block";
+
+            if (res.success) {
+                alertBox.className = "alert alert-success d-flex align-items-center gap-3 p-3 rounded-12 border-0 bg-success bg-opacity-15 text-success";
+                icon.className = "bi bi-check-circle-fill text-success";
+                title.textContent = "Attendance Marked!";
+                text.textContent = `Present logged for class '${res.record.class}' today at ${res.record.time}.`;
+                
+                // Redirect user to dashboard after 3 seconds
+                setTimeout(() => {
+                    window.location.href = "student-dashboard.html";
+                }, 3000);
+            } else {
+                alertBox.className = "alert alert-danger d-flex align-items-center gap-3 p-3 rounded-12 border-0 bg-danger bg-opacity-15 text-danger";
+                icon.className = "bi bi-exclamation-triangle-fill text-danger";
+                title.textContent = "Scan Failed";
+                text.textContent = res.message;
+            }
+        }
+    </script>
+</body>
+</html>
